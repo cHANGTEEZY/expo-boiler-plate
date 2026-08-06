@@ -7,9 +7,11 @@ import { getApiUrl } from "@/utils/env";
 export const authClient = createAuthClient({
   baseURL: getApiUrl(),
   plugins: [
+    // Expo plugin types lag behind better-auth core fetch typings.
+    // @ts-expect-error TS2322 — getActions signature mismatch between packages
     expoClient({
-      scheme: "expoboilerplate",
-      storagePrefix: "expoboilerplate",
+      scheme: "receiptrival",
+      storagePrefix: "receiptrival",
       storage: SecureStore,
     }),
   ],
@@ -17,4 +19,6 @@ export const authClient = createAuthClient({
 
 export const { signIn, signUp, signOut, useSession } = authClient;
 
-export const getCookie = () => authClient.getCookie();
+export function getCookie(): string {
+  return (authClient as typeof authClient & { getCookie: () => string }).getCookie();
+}

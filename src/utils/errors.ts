@@ -1,4 +1,4 @@
-import axios from "axios";
+import { isAxiosError } from "axios";
 
 export class ApiError extends Error {
   readonly status?: number;
@@ -13,7 +13,7 @@ export class ApiError extends Error {
 }
 
 export function normalizeAxiosError(error: unknown): ApiError {
-  if (axios.isAxiosError(error)) {
+  if (isAxiosError(error)) {
     const status = error.response?.status;
     const data = error.response?.data;
     const message =

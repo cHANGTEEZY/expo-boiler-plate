@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "expo-boiler-plate",
-    "slug": "expo-boiler-plate",
+    "name": "ReceiptRival",
+    "slug": "ReceiptRival",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "expoboilerplate",
+    "scheme": "receiptrival",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.changteezy.expo-boiler-plate",
+      "bundleIdentifier": "com.changteezy.ReceiptRival",
       "appleTeamId": "XPZVK3T5VQ"
     },
     "android": {
@@ -19,7 +19,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.changteezy.receiptrival"
     },
     "web": {
       "output": "static",

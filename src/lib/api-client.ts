@@ -1,7 +1,7 @@
-import axios, { type AxiosInstance } from "axios";
+import { create, type AxiosInstance } from "axios";
 import { router } from "expo-router";
 
-import { authClient } from "@/lib/auth-client";
+import { getCookie } from "@/lib/auth-client";
 import { getApiUrl } from "@/utils/env";
 
 function serializeParams(params: Record<string, unknown> | undefined): string {
@@ -25,7 +25,7 @@ function serializeParams(params: Record<string, unknown> | undefined): string {
 }
 
 export function createApiClient(): AxiosInstance {
-  const client = axios.create({
+  const client = create({
     baseURL: getApiUrl(),
     headers: {
       "Content-Type": "application/json",
@@ -39,7 +39,7 @@ export function createApiClient(): AxiosInstance {
 
   client.interceptors.request.use(
     (config) => {
-      const cookies = authClient.getCookie();
+      const cookies = getCookie();
       if (cookies) {
         config.headers.Cookie = cookies;
       }

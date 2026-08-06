@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 
 import { useSession } from "@/lib/auth-client";
+import { logger } from "@/utils/logger";
 
 const SESSION_BOOT_TIMEOUT_MS = 3000;
 
@@ -19,6 +20,8 @@ export default function Index() {
     );
     return () => clearTimeout(timer);
   }, []);
+
+  logger.info("Checking session", session);
 
   const waitingForSession = isPending && !bootTimedOut;
 

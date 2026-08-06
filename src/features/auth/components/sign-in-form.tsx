@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { type TextInput, View } from "react-native";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
 import { logger } from "@/utils/logger";
 import { getFieldError } from "@/utils/errors";
 
@@ -18,6 +18,7 @@ import { AuthFooter } from "./auth-footer";
 export function SignInForm() {
   const [error, setError] = useState<string | null>(null);
   const passwordRef = useRef<TextInput>(null);
+  const { refetch } = useSession();
 
   const form = useForm({
     defaultValues: {
@@ -43,6 +44,7 @@ export function SignInForm() {
           return;
         }
 
+        await refetch();
         router.replace("/(app)/home");
       } catch (err) {
         logger.error("sign-in failed", err);
