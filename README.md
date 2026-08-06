@@ -1,56 +1,94 @@
-# Welcome to your Expo app 👋
+# expo-boiler-plate
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A premium Expo 57 starter with Better Auth, HeroUI Native, Uniwind, and a refined foundation ported from production patterns.
+
+## Stack
+
+- **Expo SDK 57** + React Native 0.86 + React 19
+- **Expo Router** with Native Tabs, auth groups, and stack overlays
+- **Better Auth** with SecureStore session cookies
+- **TanStack Query** + Axios API layer
+- **HeroUI Native** + **Uniwind** + Tailwind CSS v4
+- **TanStack Form** + **Zod** for auth validation
+- **Signal Blue** design system — see [`DESIGN.md`](DESIGN.md)
+
+## Project structure
+
+```
+src/
+├── app/              # Thin route files (Expo Router)
+│   ├── (auth)/       # Sign-in, sign-up
+│   ├── (app)/        # Native Tabs: Home, Explore
+│   └── (screens)/    # Stack overlays: Settings, Appearance
+├── features/         # Feature modules (screens + logic)
+├── components/       # Shared UI (headers, haptics, skeletons)
+├── hooks/
+├── lib/              # Auth client, API client, query client
+├── api/              # API modules + React Query hooks
+└── utils/
+```
+
+Routes re-export feature modules — e.g. `src/app/(auth)/sign-in.tsx` → `@/features/auth/sign-in`.
 
 ## Get started
 
-1. Install dependencies
+1. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Copy env and set your API URL:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Set `EXPO_PUBLIC_API_URL` to your Better Auth server (e.g. `http://localhost:3000`).
+
+3. Start Metro:
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+## Development builds (required for Native Tabs)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Native Tabs, blur headers, and haptics require a **development build** — Expo Go has limited support.
 
 ```bash
-npm run reset-project
+npx expo run:ios
+# or
+npx expo run:android
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Environment
 
-### Other setup steps
+| Variable | Description |
+|----------|-------------|
+| `EXPO_PUBLIC_API_URL` | Better Auth / API base URL (no trailing slash) |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+On physical devices, `localhost` is automatically rewritten to your machine's LAN IP (detected from Metro). Android emulators use `10.0.2.2`.
 
-## Learn more
+## Scripts
 
-To learn more about developing your project with Expo, look at the following resources:
+| Script | Description |
+|--------|-------------|
+| `npm start` | Start Expo dev server |
+| `npm run ios` | Run iOS dev build |
+| `npm run android` | Run Android dev build |
+| `npm run web` | Start web |
+| `npm run lint` | ESLint via Expo |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Auth flow
 
-## Join the community
+```
+Boot → index (session check) → (auth) sign-in/sign-up  OR  (app) Native Tabs
+                                      ↓                        ↓
+                              Better Auth              TanStack Query + Axios
+                              (SecureStore)            (cookie from auth)
+```
 
-Join our community of developers creating universal apps.
+## Design
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+North star: **Calm Focus** — one Signal Blue accent, cool-gray canvas, premium through restraint. Full tokens in [`DESIGN.md`](DESIGN.md) and [`src/global.css`](src/global.css).

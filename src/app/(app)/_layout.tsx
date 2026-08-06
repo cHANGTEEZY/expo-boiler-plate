@@ -1,12 +1,15 @@
-import { ActivityIndicator, View, useColorScheme } from "react-native";
-import { Redirect, Stack } from "expo-router";
+import { Redirect } from "expo-router";
+import { NativeTabs } from "expo-router/unstable-native-tabs";
+import { ActivityIndicator, View } from "react-native";
+import { useCSSVariable } from "uniwind";
 
 import { useSession } from "@/lib/auth-client";
 
 export default function AppLayout() {
   const { data: session, isPending } = useSession();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const backgroundColor = useCSSVariable("--color-background");
+  const accentColor = useCSSVariable("--color-accent");
+  const mutedColor = useCSSVariable("--color-muted");
 
   if (isPending) {
     return (
@@ -15,7 +18,8 @@ export default function AppLayout() {
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: isDark ? "#0a0a0a" : "#f5f5f5",
+          backgroundColor:
+            typeof backgroundColor === "string" ? backgroundColor : undefined,
         }}
       >
         <ActivityIndicator size="large" />
@@ -28,16 +32,49 @@ export default function AppLayout() {
   }
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: {
-          flex: 1,
-          backgroundColor: isDark ? "#0a0a0a" : "#f5f5f5",
-        },
-      }}
+    <NativeTabs
+      minimizeBehavior="onScrollDown"
+      disableTransparentOnScrollEdge
+      tintColor={typeof accentColor === "string" ? accentColor : undefined}
+      iconColor={
+        typeof mutedColor === "string"
+          ? { default: mutedColor, selected: accentColor as string }
+          : undefined
+      }
+      labelStyle={
+        typeof mutedColor === "string"
+          ? {
+              default: { color: mutedColor },
+              selected: {
+                color:
+                  typeof accentColor === "string" ? accentColor : mutedColor,
+              },
+            }
+          : undefined
+      }
     >
-      <Stack.Screen name="home" />
-    </Stack>
+      <NativeTabs.Trigger
+        name="home"
+        disableTransparentOnScrollEdge
+        disableAutomaticContentInsets
+      >
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "house", selected: "house.fill" }}
+          md={{ default: "home", selected: "home" }}
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger
+        name="explore"
+        disableTransparentOnScrollEdge
+        disableAutomaticContentInsets
+      >
+        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "sparkles", selected: "sparkles" }}
+          md={{ default: "explore", selected: "explore" }}
+        />
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }

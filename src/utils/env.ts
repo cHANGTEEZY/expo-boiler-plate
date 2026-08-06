@@ -1,40 +1,83 @@
 import Constants from "expo-constants";
-import { Platform } from "react-native";
+import { NativeModules, Platform } from "react-native";
 
 /**
- * Dev fallback when env is missing.
- * - Android emulator: 10.0.2.2 maps to the host machine's localhost
- * - iOS simulator / web: localhost works
- * - Physical device: set EXPO_PUBLIC_API_URL to your machine's LAN IP
+ * Metro / Expo Go host IP (e.g. "192.168.0.172") when running on a device.
+ * Used so localhost URLs reach the Mac from a physical phone.
  */
-function getDevFallbackApiUrl(): string {
-  if (Platform.OS === "android") {
-    return "http://10.0.2.2:3000";
+function getDevHostIp(): string | null {
+  const candidates: (string | null | undefined)[] = [
+    NativeModules.SourceCode?.scriptURL,
+    Constants.expoConfig?.hostUri,
+    Constants.expoGoConfig?.debuggerHost,
+    (
+      Constants as {
+        manifest2?: { extra?: { expoGo?: { debuggerHost?: string } } };
+      }
+    ).manifest2?.extra?.expoGo?.debuggerHost,
+    (Constants as { manifest?: { debuggerHost?: string } }).manifest
+      ?.debuggerHost,
+  ];
+
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string" || !candidate) continue;
+
+    const host = candidate.includes("://")
+      ? candidate.split("://")[1]?.split("/")[0]?.split(":")[0]
+      : candidate.split(":")[0];
+
+    if (host && host !== "localhost" && host !== "127.0.0.1") {
+      return host;
+    }
   }
 
-  return "http://localhost:3000";
+  return null;
 }
 
 /**
- * On Android emulators, localhost/127.0.0.1 points at the emulator,
- * not the host machine. Rewrite to 10.0.2.2 so EXPO_PUBLIC_API_URL=http://localhost:3000 works.
+ * Rewrite localhost so requests reach the machine running the API server.
+ * - Android emulator → 10.0.2.2
+ * - Physical device (Expo Go) → Metro host LAN IP
  */
 function resolveForPlatform(apiUrl: string): string {
-  if (Platform.OS !== "android") {
-    return apiUrl;
-  }
-
   try {
     const url = new URL(apiUrl);
-    if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
-      url.hostname = "10.0.2.2";
+    const isLoopback =
+      url.hostname === "localhost" || url.hostname === "127.0.0.1";
+
+    if (!isLoopback) {
       return url.toString().replace(/\/$/, "");
     }
+
+    if (Platform.OS === "android") {
+      const hostIp = getDevHostIp();
+      url.hostname = hostIp ?? "10.0.2.2";
+      return url.toString().replace(/\/$/, "");
+    }
+
+    if (Platform.OS !== "web") {
+      const hostIp = getDevHostIp();
+      if (hostIp) {
+        url.hostname = hostIp;
+        return url.toString().replace(/\/$/, "");
+      }
+    }
+
+    return url.toString().replace(/\/$/, "");
   } catch {
     return apiUrl.replace(/\/$/, "");
   }
+}
 
-  return apiUrl.replace(/\/$/, "");
+function getDevFallbackApiUrl(): string {
+  const hostIp = getDevHostIp();
+  if (hostIp) {
+    return `http://${hostIp}:3000`;
+  }
+  if (Platform.OS === "android") {
+    return "http://10.0.2.2:3000";
+  }
+  return "http://localhost:3000";
 }
 
 /**

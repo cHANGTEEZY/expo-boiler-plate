@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, View, useColorScheme } from "react-native";
 import { Redirect } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, View } from "react-native";
+import { useCSSVariable } from "uniwind";
 
 import { useSession } from "@/lib/auth-client";
 
@@ -9,11 +10,13 @@ const SESSION_BOOT_TIMEOUT_MS = 3000;
 export default function Index() {
   const { data: session, isPending } = useSession();
   const [bootTimedOut, setBootTimedOut] = useState(false);
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const backgroundColor = useCSSVariable("--color-background");
 
   useEffect(() => {
-    const timer = setTimeout(() => setBootTimedOut(true), SESSION_BOOT_TIMEOUT_MS);
+    const timer = setTimeout(
+      () => setBootTimedOut(true),
+      SESSION_BOOT_TIMEOUT_MS,
+    );
     return () => clearTimeout(timer);
   }, []);
 
@@ -26,7 +29,8 @@ export default function Index() {
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: isDark ? "#0a0a0a" : "#f5f5f5",
+          backgroundColor:
+            typeof backgroundColor === "string" ? backgroundColor : undefined,
         }}
       >
         <ActivityIndicator size="large" />
@@ -34,9 +38,9 @@ export default function Index() {
     );
   }
 
-  if (session) {
-    return <Redirect href="/home" />;
+  if (!session) {
+    return <Redirect href="/sign-in" />;
   }
 
-  return <Redirect href="/sign-in" />;
+  return <Redirect href="/(app)/home" />;
 }
