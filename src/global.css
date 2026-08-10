@@ -138,3 +138,11 @@
     --field-shadow: 0 0 0 0 transparent;
   }
 }
+
+@utility shadow-surface {
+  box-shadow: var(--surface-shadow);
+}
+
+@utility shadow-overlay {
+  box-shadow: var(--overlay-shadow);
+}
