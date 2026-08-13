@@ -12,6 +12,7 @@ import { runHaptic } from "@/components/HapticButton";
 import CollapsingLargeHeader from "@/components/layouts/CollapsingLargeHeader";
 import MeshBackground from "@/components/MeshBackground";
 import ProfileButton from "@/components/ProfileButton";
+import { SwipeMenuButton } from "@/features/swipe-menu";
 import { authClient, useSession } from "@/lib/auth-client";
 import { logger } from "@/utils/logger";
 
@@ -45,6 +46,7 @@ export default function Home() {
       <MeshBackground />
       <CollapsingLargeHeader
         title="Home"
+        leading={<SwipeMenuButton />}
         trailing={
           <ProfileButton
             onPress={() => router.push("/(screens)/settings")}
