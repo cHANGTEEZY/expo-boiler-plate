@@ -59,14 +59,13 @@ export default function RootLayout() {
               <StatusBar style={statusBarStyle} animated />
               <Stack
                 screenOptions={{
-                  headerShown: false,
+                  headerShadowVisible: false,
                   contentStyle: stackContentStyle,
                 }}
               >
-                <Stack.Screen name="index" />
-                <Stack.Screen name="(auth)" />
-                <Stack.Screen name="(app)" />
-                <Stack.Screen name="(screens)" />
+                <Stack.Screen name="(app)" options={{ headerShown: false, title: "Profile" }} />
+                <Stack.Screen name="(auth)/sign-in" options={{ title: "Sign in" }} />
+                <Stack.Screen name="(auth)/sign-up" options={{ title: "Create account" }} />
               </Stack>
             </AppProviders>
           </HeroUINativeProvider>

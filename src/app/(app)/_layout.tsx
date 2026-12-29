@@ -1,95 +1,42 @@
-import { Redirect } from "expo-router";
-import { NativeTabs } from "expo-router/unstable-native-tabs";
-import { ActivityIndicator, View } from "react-native";
-import { useCSSVariable } from "uniwind";
+import { useTheme } from 'expo-router';
+import { NativeTabs } from 'expo-router/native-tabs';
 
-import { SwipeMenuShell } from "@/features/swipe-menu";
-import {
-  useScreenBackgroundColor,
-  useStackContentStyle,
-} from "@/hooks/use-navigation-theme";
-import { useSession } from "@/lib/auth-client";
+import { TripProvider } from '@/features/home/trips';
 
 export default function AppLayout() {
-  const { data: session, isPending } = useSession();
-  const backgroundColor = useScreenBackgroundColor();
-  const tabContentStyle = useStackContentStyle();
-  const accentColor = useCSSVariable("--color-accent");
-  const mutedColor = useCSSVariable("--color-muted");
-
-  if (isPending) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor,
-        }}
-      >
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-
-  if (!session) {
-    return <Redirect href="/sign-in" />;
-  }
-
+  const { colors } = useTheme();
   return (
-    <SwipeMenuShell>
+    <TripProvider>
       <NativeTabs
-        minimizeBehavior="onScrollDown"
-        disableTransparentOnScrollEdge
-        backgroundColor={backgroundColor}
-        unstable_nativeProps={
-          backgroundColor
-            ? { nativeContainerStyle: { backgroundColor } }
-            : undefined
-        }
-        tintColor={typeof accentColor === "string" ? accentColor : undefined}
-        iconColor={
-          typeof mutedColor === "string"
-            ? { default: mutedColor, selected: accentColor as string }
-            : undefined
-        }
-        labelStyle={
-          typeof mutedColor === "string"
-            ? {
-                default: { color: mutedColor },
-                selected: {
-                  color:
-                    typeof accentColor === "string" ? accentColor : mutedColor,
-                },
-              }
-            : undefined
-        }
+        tintColor={colors.primary}
+        backgroundColor={colors.background}
       >
-        <NativeTabs.Trigger
-          name="home"
-          disableTransparentOnScrollEdge
-          disableAutomaticContentInsets
-          contentStyle={tabContentStyle}
-        >
-          <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger name="(home)">
+          <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="saved">
+          <NativeTabs.Trigger.Label>Saved</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon
-            sf={{ default: "house", selected: "house.fill" }}
-            md={{ default: "home", selected: "home" }}
+            sf={{ default: 'heart', selected: 'heart.fill' }}
+            md="favorite"
           />
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger
-          name="explore"
-          disableTransparentOnScrollEdge
-          disableAutomaticContentInsets
-          contentStyle={tabContentStyle}
-        >
-          <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger name="trips">
+          <NativeTabs.Trigger.Label>Trips</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon
-            sf={{ default: "sparkles", selected: "sparkles" }}
-            md={{ default: "explore", selected: "explore" }}
+            sf={{ default: 'suitcase', selected: 'suitcase.fill' }}
+            md="luggage"
+          />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="settings">
+          <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon
+            sf={{ default: 'person.circle', selected: 'person.circle.fill' }}
+            md="account_circle"
           />
         </NativeTabs.Trigger>
       </NativeTabs>
-    </SwipeMenuShell>
+    </TripProvider>
   );
 }

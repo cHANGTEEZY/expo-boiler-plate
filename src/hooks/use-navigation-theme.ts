@@ -1,8 +1,4 @@
-import {
-  DarkTheme,
-  DefaultTheme,
-  type Theme,
-} from "expo-router";
+import { DarkTheme, DefaultTheme, type Theme } from "expo-router";
 import { useMemo } from "react";
 import { useCSSVariable } from "uniwind";
 
@@ -17,6 +13,12 @@ export function useNavigationTheme(): Theme {
   const colorScheme = useAppColorScheme();
   const backgroundColor = useScreenBackgroundColor();
 
+  const [accent, foreground, border] = useCSSVariable([
+    "--color-accent",
+    "--color-foreground",
+    "--color-border",
+  ]);
+
   return useMemo(() => {
     const base = colorScheme === "dark" ? DarkTheme : DefaultTheme;
     const background = backgroundColor ?? base.colors.background;
@@ -26,11 +28,14 @@ export function useNavigationTheme(): Theme {
       dark: colorScheme === "dark",
       colors: {
         ...base.colors,
+        primary: typeof accent === "string" ? accent : base.colors.primary,
+        text: typeof foreground === "string" ? foreground : base.colors.text,
+        border: typeof border === "string" ? border : base.colors.border,
         background,
         card: background,
       },
     };
-  }, [colorScheme, backgroundColor]);
+  }, [colorScheme, backgroundColor, accent, foreground, border]);
 }
 
 export function useStackContentStyle() {

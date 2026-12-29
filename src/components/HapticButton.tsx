@@ -1,8 +1,6 @@
-import * as Haptics from "expo-haptics";
 import { useCallback } from "react";
 import {
   GestureResponderEvent,
-  Platform,
   Pressable,
   PressableProps,
   PressableStateCallbackType,
@@ -10,14 +8,11 @@ import {
   ViewStyle,
 } from "react-native";
 
-export type HapticTrigger = "onPressIn" | "onPress" | "onLongPress" | "manual";
+import { runHaptic, type HapticConfig } from "@/lib/haptics";
 
-export type HapticConfig =
-  | { type: "selection" }
-  | { type: "impact"; style?: Haptics.ImpactFeedbackStyle }
-  | { type: "notification"; style?: Haptics.NotificationFeedbackType }
-  | { type: "custom"; action: () => Promise<void> | void }
-  | { type: "none" };
+export { runHaptic, type HapticConfig } from "@/lib/haptics";
+
+export type HapticTrigger = "onPressIn" | "onPress" | "onLongPress" | "manual";
 
 export type HapticPressableProps = Omit<PressableProps, "style"> & {
   haptic?: HapticConfig;
@@ -31,66 +26,8 @@ export type HapticPressableProps = Omit<PressableProps, "style"> & {
     | ((state: PressableStateCallbackType) => StyleProp<ViewStyle>);
 };
 
-const DEFAULT_HAPTIC: HapticConfig = {
-  type: "impact",
-  style: Haptics.ImpactFeedbackStyle.Medium,
-};
-
-let hapticsUnavailableWarned = false;
-
-function isHapticsUnavailableError(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  return /not available|native module|linked/i.test(message);
-}
-
-export async function runHaptic(
-  config: HapticConfig = DEFAULT_HAPTIC,
-): Promise<void> {
-  if (Platform.OS === "web") return;
-
-  try {
-    switch (config.type) {
-      case "selection": {
-        await Haptics.selectionAsync();
-        return;
-      }
-      case "impact": {
-        await Haptics.impactAsync(
-          config.style ?? Haptics.ImpactFeedbackStyle.Medium,
-        );
-        return;
-      }
-      case "notification": {
-        await Haptics.notificationAsync(
-          config.style ?? Haptics.NotificationFeedbackType.Success,
-        );
-        return;
-      }
-      case "custom": {
-        await config.action();
-        return;
-      }
-      case "none":
-      default: {
-        return;
-      }
-    }
-  } catch (error) {
-    if (isHapticsUnavailableError(error)) {
-      if (__DEV__ && !hapticsUnavailableWarned) {
-        hapticsUnavailableWarned = true;
-        console.warn(
-          "[haptics] Native module missing. Rebuild the app: npx expo run:ios",
-        );
-      }
-      return;
-    }
-    throw error;
-  }
-}
-
 export default function HapticPressable({
-  haptic = DEFAULT_HAPTIC,
+  haptic,
   hapticTrigger = "onPressIn",
   hapticsEnabled = true,
   triggerWhenDisabled = false,

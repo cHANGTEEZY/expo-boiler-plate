@@ -1,9 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
-import { type TextInput, View } from "react-native";
+import { type TextInputInstance, View } from "react-native";
 
 import { authClient, useSession } from "@/lib/auth-client";
+import { haptics } from "@/lib/haptics";
 import { logger } from "@/utils/logger";
 import { getFieldError } from "@/utils/errors";
 
@@ -17,7 +18,7 @@ import { AuthFooter } from "./auth-footer";
 
 export function SignInForm() {
   const [error, setError] = useState<string | null>(null);
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
   const { refetch } = useSession();
 
   const form = useForm({
@@ -28,6 +29,7 @@ export function SignInForm() {
     validators: {
       onSubmit: signInSchema,
     },
+    onSubmitInvalid: () => haptics.error("Check your email and password"),
     onSubmit: async ({ value }) => {
       setError(null);
       try {
@@ -37,6 +39,7 @@ export function SignInForm() {
         });
 
         if (signInError) {
+          haptics.error("Couldn’t sign in");
           setError(
             signInError.message ??
               "That email or password doesn't match. Try again.",
@@ -45,9 +48,11 @@ export function SignInForm() {
         }
 
         await refetch();
-        router.replace("/(app)/home");
+        router.dismissTo("/");
+        haptics.success("Signed in");
       } catch (err) {
         logger.error("sign-in failed", err);
+        haptics.error("Couldn’t sign in");
         setError(
           err instanceof Error
             ? "That email or password doesn't match. Try again."

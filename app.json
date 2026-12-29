@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ReceiptRival",
+    "name": "Roam",
     "slug": "ReceiptRival",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -31,18 +31,19 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F7F7F8",
+          "backgroundColor": "#FFFFFF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76,
           "dark": {
-            "backgroundColor": "#1E1E20"
+            "backgroundColor": "#151416"
           }
         }
       ],
       "expo-secure-store",
       "expo-image",
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,
