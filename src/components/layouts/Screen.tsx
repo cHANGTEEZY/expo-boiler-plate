@@ -1,5 +1,5 @@
 import { cn } from "heroui-native";
-import { ScrollView, View, type ViewStyle } from "react-native";
+import { Platform, ScrollView, View, type ViewStyle } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -30,20 +30,26 @@ const Screen = ({
 }: ScreenProps) => {
   const { top } = useSafeAreaInsets();
   const backgroundColor = useScreenBackgroundColor();
+  const isWeb = Platform.OS === "web";
 
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor }}
-      edges={edges}
+      edges={isWeb ? [] : edges}
       testID={testID}
       collapsable={false}
     >
       <View
         collapsable={false}
-        className={cn("flex-1 bg-background", className)}
+        className={cn(
+          "flex-1 bg-background",
+          isWeb && "screen-safe-web",
+          isWeb && bleedTop && "screen-safe-web-bleed-top",
+          className,
+        )}
         style={{
           flex: 1,
-          paddingTop: bleedTop ? 0 : top,
+          paddingTop: isWeb || bleedTop ? 0 : top,
           backgroundColor,
         }}
       >

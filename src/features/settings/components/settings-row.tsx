@@ -1,6 +1,6 @@
 import { type ComponentProps, type ReactNode } from "react";
 
-import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { ListGroup, PressableFeedback } from "heroui-native";
 import { useCSSVariable } from "uniwind";
@@ -38,11 +38,7 @@ export function SettingsRow({
   const prefix =
     leading ??
     (icon && iconBackground ? (
-      <SettingsIconTile
-        icon={icon}
-        backgroundColor={iconBackground}
-        iconColor={iconColor}
-      />
+      <SettingsIconTile icon={icon} backgroundColor={iconBackground} iconColor={iconColor} />
     ) : null);
 
   let suffix: ReactNode | undefined;
@@ -52,12 +48,7 @@ export function SettingsRow({
     suffix = trailing;
   } else if (external) {
     suffix = (
-      <HugeiconsIcon
-        icon={ArrowUpRight01Icon}
-        size={18}
-        color={mutedColor}
-        strokeWidth={1.75}
-      />
+      <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} color={mutedColor} strokeWidth={1.75} />
     );
   }
 
@@ -65,17 +56,11 @@ export function SettingsRow({
     <PressableFeedback animation={false} onPress={onPress} className="px-1">
       <PressableFeedback.Scale>
         <ListGroup.Item disabled>
-          {prefix ? (
-            <ListGroup.ItemPrefix>{prefix}</ListGroup.ItemPrefix>
-          ) : null}
+          {prefix ? <ListGroup.ItemPrefix>{prefix}</ListGroup.ItemPrefix> : null}
           <ListGroup.ItemContent>
-            <ListGroup.ItemTitle className="capitalize">
-              {title}
-            </ListGroup.ItemTitle>
+            <ListGroup.ItemTitle>{title}</ListGroup.ItemTitle>
             {description ? (
-              <ListGroup.ItemDescription>
-                {description}
-              </ListGroup.ItemDescription>
+              <ListGroup.ItemDescription>{description}</ListGroup.ItemDescription>
             ) : null}
           </ListGroup.ItemContent>
           {suffix === null ? null : suffix !== undefined ? (
@@ -87,7 +72,7 @@ export function SettingsRow({
       </PressableFeedback.Scale>
       <PressableFeedback.Ripple
         animation={{
-          backgroundColor: { value: "#dbeafe" },
+          backgroundColor: { value: "#ffe4ec" },
           opacity: { value: [0.2, 0.2, 0] },
           progress: { baseDuration: 240 },
         }}

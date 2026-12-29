@@ -5,9 +5,9 @@
 @source "../node_modules/heroui-native/lib";
 
 /*
- * Expo Boilerplate — Signal Blue theme
+ * Roam — light and dark travel theme
  *
- * Cool-gray canvas with a single blue accent used sparingly.
+ * Neutral surfaces keep the photos and rose accent in focus.
  * @see DESIGN.md
  * @see https://heroui.com/docs/native/getting-started/theming
  */
@@ -21,12 +21,13 @@
 }
 
 @layer theme {
-  @variant light {
-    --background: oklch(0.9702 0 0);
-    --foreground: oklch(0.2103 0.0059 285.89);
+  :root {
+    @variant light {
+    --background: #ffffff;
+    --foreground: #232225;
 
     --surface: oklch(1 0 0);
-    --surface-foreground: oklch(0.2103 0.0059 285.89);
+    --surface-foreground: #232225;
 
     --surface-secondary: oklch(0.9524 0.0013 286.37);
     --surface-secondary-foreground: oklch(0.22 0.0059 285.89);
@@ -35,19 +36,19 @@
     --surface-tertiary-foreground: oklch(0.24 0.0059 285.89);
 
     --overlay: oklch(1 0 0);
-    --overlay-foreground: oklch(0.2103 0.0059 285.89);
+    --overlay-foreground: #232225;
     --backdrop: oklch(0% 0 0 / 24%);
 
-    --muted: oklch(0.5517 0.0138 285.94);
+    --muted: #68666b;
 
     --default: oklch(0.928 0.0013 286.37);
     --default-foreground: oklch(0.24 0.0059 285.89);
 
-    --accent: oklch(0.6204 0.195 253.83);
+    --accent: #d91f50;
     --accent-foreground: oklch(0.9911 0 0);
 
     --field-background: oklch(1 0 0);
-    --field-foreground: oklch(0.2103 0.0059 285.89);
+    --field-foreground: #232225;
     --field-placeholder: oklch(0.58 0.0138 285.94);
     --field-border: oklch(0.9 0.004 286.32);
 
@@ -66,8 +67,8 @@
     --border: oklch(0.9 0.004 286.32);
     --separator: oklch(0.92 0.004 286.32);
 
-    --focus: oklch(0.6204 0.195 253.83);
-    --link: oklch(0.6204 0.195 253.83);
+    --focus: #d91f50;
+    --link: #d91f50;
 
     --surface-shadow:
       0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
@@ -82,10 +83,10 @@
   }
 
   @variant dark {
-    --background: oklch(0.12 0.005 285.823);
+    --background: #151416;
     --foreground: oklch(0.9911 0 0);
 
-    --surface: oklch(0.2103 0.0059 285.89);
+    --surface: #232225;
     --surface-foreground: oklch(0.9911 0 0);
 
     --surface-secondary: oklch(0.257 0.0037 286.14);
@@ -103,8 +104,8 @@
     --default: oklch(0.3 0.0037 286.14);
     --default-foreground: oklch(0.9911 0 0);
 
-    --accent: oklch(0.6204 0.195 253.83);
-    --accent-foreground: oklch(0.9911 0 0);
+    --accent: #ff7897;
+    --accent-foreground: #211219;
 
     --field-background: oklch(0.22 0.0059 285.89);
     --field-foreground: oklch(0.9911 0 0);
@@ -112,7 +113,7 @@
     --field-border: oklch(0.28 0.006 286.033);
 
     --success: oklch(0.7329 0.1935 150.81);
-    --success-foreground: oklch(0.12 0.005 285.823);
+    --success-foreground: #151416;
 
     --warning: oklch(0.7819 0.1585 72.33);
     --warning-foreground: oklch(0.17 0.005 285.823);
@@ -126,8 +127,8 @@
     --border: oklch(0.28 0.006 286.033);
     --separator: oklch(0.32 0.006 286.033);
 
-    --focus: oklch(0.6204 0.195 253.83);
-    --link: oklch(0.6204 0.195 253.83);
+    --focus: #ff7897;
+    --link: #ff7897;
 
     --surface-shadow: 0 0 0 0 transparent;
 
@@ -137,6 +138,7 @@
 
     --field-shadow: 0 0 0 0 transparent;
   }
+  }
 }
 
 @utility shadow-surface {
@@ -145,4 +147,23 @@
 
 @utility shadow-overlay {
   box-shadow: var(--overlay-shadow);
+}
+
+.stay-details-actions-web {
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+}
+
+.stay-details-footer-web {
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+}
+
+.screen-safe-web {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.screen-safe-web-bleed-top {
+  padding-top: 0;
 }

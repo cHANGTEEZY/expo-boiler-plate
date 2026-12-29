@@ -1,9 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
-import { type TextInput, View } from "react-native";
+import { type TextInputInstance, View } from "react-native";
 
 import { authClient, useSession } from "@/lib/auth-client";
+import { haptics } from "@/lib/haptics";
 import { logger } from "@/utils/logger";
 import { getFieldError } from "@/utils/errors";
 
@@ -17,9 +18,9 @@ import { AuthFooter } from "./auth-footer";
 
 export function SignUpForm() {
   const [error, setError] = useState<string | null>(null);
-  const emailRef = useRef<TextInput>(null);
-  const passwordRef = useRef<TextInput>(null);
-  const confirmPasswordRef = useRef<TextInput>(null);
+  const emailRef = useRef<TextInputInstance>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
+  const confirmPasswordRef = useRef<TextInputInstance>(null);
   const { refetch } = useSession();
 
   const form = useForm({
@@ -32,6 +33,7 @@ export function SignUpForm() {
     validators: {
       onSubmit: signUpSchema,
     },
+    onSubmitInvalid: () => haptics.error("Check the highlighted fields"),
     onSubmit: async ({ value }) => {
       setError(null);
       try {
@@ -42,6 +44,7 @@ export function SignUpForm() {
         });
 
         if (signUpError) {
+          haptics.error("Couldn’t create account");
           setError(
             signUpError.message ??
               "We couldn't create your account. That email may already be in use.",
@@ -50,9 +53,11 @@ export function SignUpForm() {
         }
 
         await refetch();
-        router.replace("/(app)/home");
+        router.dismissTo("/");
+        haptics.success("Account created");
       } catch (err) {
         logger.error("sign-up failed", err);
+        haptics.error("Couldn’t create account");
         setError(
           err instanceof Error
             ? "We couldn't create your account. That email may already be in use."

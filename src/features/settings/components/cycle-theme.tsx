@@ -3,7 +3,8 @@ import { Pressable, View } from "react-native";
 import { useCSSVariable, useUniwind } from "uniwind";
 
 import { useAppColorScheme } from "@/hooks/use-app-color-scheme";
-import { Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons";
+import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon";
+import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { Typography } from "heroui-native/text";
 

@@ -1,94 +1,40 @@
-# expo-boiler-plate
+# Roam
 
-A premium Expo 57 starter with Better Auth, HeroUI Native, Uniwind, and a refined foundation ported from production patterns.
+A guest-friendly travel demo built with Expo SDK 59, Expo Router, React Native 0.89, HeroUI Native and Uniwind. It runs with [bundled photos](assets/stays/README.md) and fictional stays. No backend is required to explore.
 
-## Stack
+## Run locally
 
-- **Expo SDK 57** + React Native 0.86 + React 19
-- **Expo Router** with Native Tabs, auth groups, and stack overlays
-- **Better Auth** with SecureStore session cookies
-- **TanStack Query** + Axios API layer
-- **HeroUI Native** + **Uniwind** + Tailwind CSS v4
-- **TanStack Form** + **Zod** for auth validation
-- **Signal Blue** design system — see [`DESIGN.md`](DESIGN.md)
+Install dependencies with `bun install`. Use `bun run ios` or `bun run android` to build and launch a native app. Use `bun start` for Metro if a compatible build is already installed. Use `bun run web` for the browser.
 
-## Project structure
+To enable the optional Better Auth screens, copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` to your server. The existing bundle identifiers and URL scheme are unchanged. Access sign-in from Profile.
 
-```
-src/
-├── app/              # Thin route files (Expo Router)
-│   ├── (auth)/       # Sign-in, sign-up
-│   ├── (app)/        # Native Tabs: Home, Explore
-│   └── (screens)/    # Stack overlays: Settings, Appearance
-├── features/         # Feature modules (screens + logic)
-├── components/       # Shared UI (headers, haptics, skeletons)
-├── hooks/
-├── lib/              # Auth client, API client, query client
-├── api/              # API modules + React Query hooks
-└── utils/
-```
+## Try the demo
 
-Routes re-export feature modules — e.g. `src/app/(auth)/sign-in.tsx` → `@/features/auth/sign-in`.
+- Search by destination, category or stay name. Filter by category and sort by price or rating.
+- Tap a photo to see its details. Close it to return to the same results and scroll position. Android Back also dismisses the modal.
+- Tap a heart to add or remove a favorite in Saved. Choose a weekend and add it to Trips. Open a planned stay to remove it.
+- Switch the theme in Profile → Appearance.
 
-## Get started
+Saved stays and trips live in memory for the current app session. Prices are sample USD estimates for two nights. No reservations, payments or account synchronization are performed.
 
-1. Install dependencies:
+## Haptics and toasts
 
-   ```bash
-   npm install
-   ```
+Call the helpers in [haptics.ts](src/lib/haptics.ts) from an event handler or an async callback. The title and description are optional. Success, error and info each show a HeroUI toast, including on web and devices without haptic feedback.
 
-2. Copy env and set your API URL:
+```ts
+import { haptics } from "@/lib/haptics";
 
-   ```bash
-   cp .env.example .env
-   ```
-
-   Set `EXPO_PUBLIC_API_URL` to your Better Auth server (e.g. `http://localhost:3000`).
-
-3. Start Metro:
-
-   ```bash
-   npx expo start
-   ```
-
-## Development builds (required for Native Tabs)
-
-Native Tabs, blur headers, and haptics require a **development build** — Expo Go has limited support.
-
-```bash
-npx expo run:ios
-# or
-npx expo run:android
+haptics.success("Added to Trips", "Sunset Ridge");
+haptics.error("Couldn’t sign in", "Check your email and password.");
+haptics.info("Trip removed");
+haptics.selection(); // Haptic only
 ```
 
-## Environment
+## Implementation
 
-| Variable | Description |
-|----------|-------------|
-| `EXPO_PUBLIC_API_URL` | Better Auth / API base URL (no trailing slash) |
+- [Tab routes](src/app/(app)) use native tabs and a [native stack](https://docs.expo.dev/versions/v59.0.0/sdk/router/stack/) per tab.
+- [Explore](src/features/home/index.tsx) uses a virtualized grid, Expo Router search and an Expo UI sort menu on mobile. Web uses an inline search field and sort control.
+- [Stay details](src/features/home/stay-details.tsx) use a [React Native Modal](https://reactnative.dev/docs/0.89/modal) controlled by selection state in the grid. No detail route is pushed.
+- [Theme and layout](DESIGN.md) cover the shared design tokens and platform conventions.
 
-On physical devices, `localhost` is automatically rewritten to your machine's LAN IP (detected from Metro). Android emulators use `10.0.2.2`.
-
-## Scripts
-
-| Script | Description |
-|--------|-------------|
-| `npm start` | Start Expo dev server |
-| `npm run ios` | Run iOS dev build |
-| `npm run android` | Run Android dev build |
-| `npm run web` | Start web |
-| `npm run lint` | ESLint via Expo |
-
-## Auth flow
-
-```
-Boot → index (session check) → (auth) sign-in/sign-up  OR  (app) Native Tabs
-                                      ↓                        ↓
-                              Better Auth              TanStack Query + Axios
-                              (SecureStore)            (cookie from auth)
-```
-
-## Design
-
-North star: **Calm Focus** — one Signal Blue accent, cool-gray canvas, premium through restraint. Full tokens in [`DESIGN.md`](DESIGN.md) and [`src/global.css`](src/global.css).
+Run `bun run lint` and `npx tsc --noEmit` for static checks.
